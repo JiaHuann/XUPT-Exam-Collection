@@ -64,4 +64,6 @@
 > * 感谢 [@Al1ce258](https://github.com/Al1ce258) 补充 2023–2024 学年第一学期电工与电子技术试卷 · [PR #32](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/32) · [`4285bb9`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/4285bb995b8d1625d6879cdf9ba87a6c4fdd668e)
 > * 感谢 [@lianhong2758](https://github.com/lianhong2758) 补充机器学习试题 · [PR #33](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/33) · [`028ce0e`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/028ce0e4c7ee30599abcc2286bc1bbb32995bf03)
 > * 感谢 [@whytiesis](https://github.com/whytiesis) 补充西邮历年期末试卷重构版 · [PR #35](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/35) · [`3dccede`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/3dccede319dd81da84c170415336e140a311c704)
+> * 感谢 [@Eliauk-qwe](https://github.com/Eliauk-qwe) 添加2023-2024年操作系统A期末试卷及答案 · [PR #36](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/36) · [`4c0c58d`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/4c0c58d664564d6a8fe8ec060f73bf3f7f90c52b)
+> * 感谢 [@whytiesis](https://github.com/whytiesis) 增加了信号与系统25-26的题 · [PR #37](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/37) · [`666ffdd`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/666ffddd25b9ddfac151ed09e6608f8439934472)
 <!-- thanks:end -->
