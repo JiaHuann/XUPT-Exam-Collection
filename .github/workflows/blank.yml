@@ -1,28 +1,83 @@
 name: Thanks!
 
 on:
-    push:
-        branches: [main]
-    pull_request:
-        branches: [main]
-    workflow_dispatch:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: thanks-main
+  cancel-in-progress: false
 
 jobs:
-    update-readme:
-        runs-on: ubuntu-latest
+  update-readme:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync acknowledgements
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const repo = context.repo
+            const base = context.payload.repository.html_url
+            const file = { ...repo, path: 'README.md' }
+            const { data } = await github.rest.repos.getContent({ ...file, ref: 'main' })
+            const readme = Buffer.from(data.content, 'base64').toString('utf8')
+            const start = '<!-- thanks:start -->'
+            const end = '<!-- thanks:end -->'
+            const left = readme.indexOf(start)
+            const right = readme.indexOf(end)
+            if (left < 0 || right < left || right !== readme.lastIndexOf(end) ||
+                left !== readme.lastIndexOf(start)) {
+              throw new Error('README.md must contain one pair of thanks markers')
+            }
 
-        steps:
-        - name: Checkout Repository
-          uses: actions/checkout@main
+            const existing = readme.slice(left, right)
+            const rows = []
+            const seen = new Set()
+            function add(user, sha, title, pr) {
+              // Never guess a login from a Git display name, email or pusher.
+              if (!user?.login || user.type !== 'User' || user.login === 'ghost' || !sha) return
+              const url = base + '/commit/' + sha
+              if (seen.has(sha) || existing.includes('](' + url + ')')) return
+              seen.add(sha)
+              const who = '[@' + user.login + '](' + user.html_url + ')'
+              const what = title.replace(/\s+/g, ' ').trim()
+                .replace(/[&<>\\*_~@|!\x60\[\]]/g, c => '&#' + c.charCodeAt(0) + ';')
+              const pull = pr ? ' · [PR #' + pr.number + '](' + pr.html_url + ')' : ''
+              const link = '[`' + sha.slice(0, 7) + '`](' + url + ')'
+              rows.push('> * 感谢 ' + who + ' ' + what + pull + ' · ' + link)
+            }
 
-        - name: Update README
-          run: |
-            echo "> - 感谢 [@${{ github.event.head_commit.author.name }}](https://github.com/${{ github.event.head_commit.author.name }}) ${{ github.event.pull_request.title }}" >> README.md
+            // Reconcile all merged PRs, including merges missed during concurrent pushes.
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...repo, base: 'main', state: 'closed', per_page: 100
+            })
+            const merged = pulls.filter(p => p.merged_at && p.merge_commit_sha)
+              .sort((a, b) => a.merged_at.localeCompare(b.merged_at))
+            const mergeShas = new Set(merged.map(p => p.merge_commit_sha))
+            for (const pr of merged) {
+              add(pr.user, pr.merge_commit_sha, pr.title, pr)
+            }
 
-        - name: Commit and Push Changes
-          run: |
-            git config user.name "Jiahuan-bot"
-            git config user.email "cheayuki13@gmail.com"
-            git add README.md
-            git commit -m "[salute]Thanks for pr from @${{ github.event.head_commit.author.name }} "
-            git push
+            // A rebase can push several commits for one PR. Credit it only once.
+            if (context.eventName === 'push' && !mergeShas.has(context.sha)) {
+              for (const { id } of context.payload.commits) {
+                if (mergeShas.has(id)) continue
+                const { data: commit } = await github.rest.repos.getCommit({ ...repo, ref: id })
+                if (!commit.files.some(f => f.filename !== 'README.md' && !f.filename.startsWith('.github/'))) continue
+                add(commit.author, id, commit.commit.message.split('\n')[0])
+              }
+            }
+
+            if (!rows.length) return core.info('Acknowledgements are up to date.')
+            const updated = readme.slice(0, right) + rows.join('\n') + '\n' + readme.slice(right)
+            await github.rest.repos.createOrUpdateFileContents({
+              ...file, branch: 'main', sha: data.sha,
+              message: 'docs: 同步贡献者致谢和提交链接',
+              content: Buffer.from(updated).toString('base64')
+            })
