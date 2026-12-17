@@ -66,4 +66,5 @@
 > * 感谢 [@whytiesis](https://github.com/whytiesis) 补充西邮历年期末试卷重构版 · [PR #35](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/35) · [`3dccede`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/3dccede319dd81da84c170415336e140a311c704)
 > * 感谢 [@Eliauk-qwe](https://github.com/Eliauk-qwe) 添加2023-2024年操作系统A期末试卷及答案 · [PR #36](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/36) · [`4c0c58d`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/4c0c58d664564d6a8fe8ec060f73bf3f7f90c52b)
 > * 感谢 [@whytiesis](https://github.com/whytiesis) 增加了信号与系统25-26的题 · [PR #37](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/37) · [`666ffdd`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/666ffddd25b9ddfac151ed09e6608f8439934472)
+> * 感谢 [@whytiesis](https://github.com/whytiesis) 增加了大物B24-25的期末考试题 · [PR #38](https://github.com/JiaHuann/XUPT-Exam-Collection/pull/38) · [`61c0377`](https://github.com/JiaHuann/XUPT-Exam-Collection/commit/61c03771de6186ca09b2b962dcf6e513224c4e15)
 <!-- thanks:end -->
